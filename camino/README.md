@@ -6,7 +6,8 @@ This folder lives inside the sunseeker repo for now. It should move to its own r
 
 ## Status
 
-- Phase 0 (sources and plan): done, waiting for review. See `docs/`.
+- Phase 0 (sources and plan): done. See `docs/`.
+- Next: get and check the crime data from the Mac, then the pipeline. See `HANDOFF.md`.
 - No app code yet.
 
 ## Docs

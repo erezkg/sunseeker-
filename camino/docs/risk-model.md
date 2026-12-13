@@ -32,7 +32,8 @@ Drop records with no coordinates or with coordinates outside CDMX. Report the sh
 
 - **Window**: last 24 months of available data.
 - **Recency decay**: weight = 0.5 ^ (age_in_months / 6).
-- **Grid**: H3 resolution 9 (about 0.1 km² per hex, roughly 175 m edge). Test 8 and 10 in Phase 1 and pick by eye and by how noisy cells look.
+- **Grid**: H3 resolution 8 (about 0.74 km² per hex, roughly 460 m edge). Reason: the FGJ moves each crime's coordinates within a buffer of about 200 m to protect privacy (per Hoyodecrimen's documentation of the same data). Resolution 9 hexes (about 175 m edge) are smaller than that blur, so they would show precision the data does not have. Test 9 in Phase 1 only as a comparison.
+- **Consequence for routing**: the model can tell areas apart, not one street from the next. Route comparisons only mean something when the routes pass through different hexes. The "about the data" screen must say this.
 - **Time buckets** (by time the crime happened, if the data has it): morning 06-12, afternoon 12-18, evening 18-22, night 22-06; each split weekday / weekend. 8 buckets.
 - **Thin buckets**: if a hex has fewer than ~5 weighted incidents in a bucket, blend toward that hex's all-day value (shrinkage, weight by count).
 - **Smoothing**: empirical Bayes toward the mean of the hex's ring-1 neighbours, so one incident cannot make a hex dark on its own.

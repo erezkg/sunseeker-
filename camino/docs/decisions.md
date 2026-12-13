@@ -9,3 +9,8 @@
 | 2026-12-12 | Seismic copy: tell users to keep emergency alerts on and iOS updated | Alerts reach iPhones by Cell Broadcast with no app needed, and have failed at times; the app must not look like it replaces them |
 | 2026-12-12 | Risk bands use quantile cut points 50/75/90/97 over hexes with street activity | Keeps most of the city in the lower bands and avoids painting large areas as high risk |
 | 2026-12-12 | Under-reporting figure in the app: 93.7% (CDMX, 2025) | Verified from INEGI ENVIPE 2026 CDMX report |
+| 2026-12-12 | H3 resolution 8 instead of 9 | FGJ blurs crime coordinates by about 200 m; resolution 9 hexes are smaller than the blur |
+| 2026-12-12 | Help sheet points to the official App CDMX emergency button (alerts C5) with an English explanation | The official app is Spanish-first; visitors can miss its emergency button. Check whether App CDMX can be opened from another app before relying on it |
+| 2026-12-12 | Main competitor to study: zafe global (Tecnotrust, App Store id 1620602557, English and Spanish) | Claims a risk-zone map and a "safest route"; only marketing material found, no independent reviews |
+| 2026-12-13 | Crime data first: no app code until the crime data is obtained and its freshness is approved | Owner's call; the app's core feature depends on it |
+| 2026-12-13 | Development moves to Claude Code running on the owner's Mac | Cloud sessions cannot run Xcode or the simulator |
