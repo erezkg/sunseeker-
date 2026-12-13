@@ -6,7 +6,7 @@
 <title>CDMX tourist crime map</title>
 <meta name="claude:search" content="An interactive map of central Mexico City's neighbourhoods (colonias), each shaded by reported street crime over the past year. Switch between day and night, and between theft and violence, tap a neighbourhood for its numbers, and compare the areas visitors go to. A choropleth crime map with a dark night mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecee);--soft:light-dark(#5b6268,#9aa7ad);--rule:light-dark(#dfe3e6,#24323a);--teal:light-dark(#0b5d63,#5fc3c9);--panel:light-dark(#f4f6f7,#131d21)}
@@ -16,28 +16,32 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:400 clamp(30px,4.4vw,48px)/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 12px;max-width:24ch}
-h2{font:400 clamp(24px,3vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+h1{font:700 clamp(30px,4.2vw,46px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 12px;max-width:22ch}
+h2{font:650 clamp(21px,2.4vw,26px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
 p{margin:0 0 10px;max-width:70ch}
 .dek{color:var(--soft);font-size:17px}
 .bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:18px 0 12px}
-.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--panel)}
-.seg button{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 15px;min-height:40px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#0d1416)}
-.chip{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.seg{display:inline-flex;border-radius:12px;padding:3px;background:var(--panel);gap:2px}
+.seg button{font:500 14.5px Inter,sans-serif;color:var(--soft);background:none;border:0;border-radius:9px;padding:0 14px;min-height:38px;cursor:pointer;transition:background .15s,color .15s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:light-dark(#fff,#24323a);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12),0 1px 6px rgba(0,0,0,.06)}
+.chip{font:500 14.5px Inter,sans-serif;color:var(--soft);background:var(--panel);border:0;border-radius:12px;padding:0 15px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#0d1416)}
 button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
-.scale i.few{display:inline-block;width:12px;height:12px;border-radius:2px;background:#cfc8ba;vertical-align:-1px;margin:0 5px 0 8px}
+.scale i.few{display:inline-block;width:12px;height:12px;border-radius:2px;background:light-dark(#d5d9de,#2a3640);vertical-align:-1px;margin:0 5px 0 8px}
 .showing{font-size:15px;margin:0 0 10px;color:var(--ink)}
-#map{height:min(70vh,680px);min-height:380px;border-radius:10px;border:1px solid var(--rule);transition:background .3s}
-#map.day{background:#f3efe6}#map.night{background:#0e1822}
+#map{height:min(70vh,680px);min-height:380px;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.08);transition:background .3s}
+#map.day{background:#eef0f2}#map.night{background:#0f1720}
+.leaflet-bar{border:0!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15),0 4px 14px rgba(0,0,0,.08)!important}
+.leaflet-bar a{border-bottom-color:#eef0f2!important;color:#14161a!important;width:34px!important;height:34px!important;line-height:34px!important}
+.leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .leaflet-container{font:13px Inter,sans-serif}
 .leaflet-tooltip.col{background:none;border:0;box-shadow:none;font:500 13px Inter,sans-serif;padding:0;white-space:nowrap;pointer-events:none}
 .leaflet-tooltip.col:before{display:none}
 .leaflet-tooltip.key{font-weight:600;font-size:14px}
-#map.day .col{color:#4a4338;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6,0 0 2px #f3efe6}
-#map.night .col{color:#c9d5dd;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822,0 0 2px #0e1822}
-#map.z1 .col{font-size:8px;font-weight:500}#map.z1 .key{font-size:11px;font-weight:700}
+#map.day .col{color:#38414a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+#map.night .col{color:#c9d5dd;text-shadow:0 0 3px #0f1720,0 0 3px #0f1720,0 0 2px #0f1720}
+#map.z1 .col:not(.key){display:none}#map.z1 .key{font-size:12px;font-weight:700}
 #map.z2 .col{font-size:9.5px}#map.z2 .key{font-size:12px;font-weight:700}
 #map.z3 .col{font-size:11px}#map.z3 .key{font-size:13px}
 .leaflet-popup-content{font:14px/1.45 Inter,sans-serif;margin:12px 14px}
@@ -47,8 +51,8 @@ button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0
 .leaflet-popup-content td{padding:2px 0}.leaflet-popup-content td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}
 .leaflet-popup-content i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .scale{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--soft)}
-.ramp{display:flex;gap:2px}
-.ramp span{display:grid;place-items:center;min-width:58px;height:26px;border-radius:3px;font:500 12.5px Inter,sans-serif}
+.ramp{display:flex;border-radius:999px;overflow:hidden}
+.ramp span{display:grid;place-items:center;min-width:60px;height:24px;font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--soft);margin-top:8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:8px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -58,8 +62,8 @@ button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0
 .row button:hover{color:var(--teal)}
 .row.nb button{font-style:italic;color:var(--soft)}
 .row small{display:block;font-size:13px;color:var(--soft);font-weight:400}
-.track{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
-.fill{height:100%;border-radius:3px}
+.track{height:10px;background:var(--panel);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
 .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 @media(max-width:480px){.row{grid-template-columns:9em minmax(0,1fr) 2.6em;font-size:14px}}
 .sep{border-top:1px solid var(--rule);margin:8px 0 2px;padding-top:6px;font-size:13px;color:var(--soft)}
@@ -126,7 +130,7 @@ const $=id=>document.getElementById(id);
 const mapEl=$("map");
 const map=L.map(mapEl,{preferCanvas:true,zoomSnap:.25,attributionControl:false,scrollWheelZoom:false});
 map.setView([19.41,-99.16],12.5);
-const pal={day:{line:"#b9ad97",mun:"#7d725f",edge:"#ffffff"},night:{line:"#2f4456",mun:"#5a7389",edge:"#0e1822"}};
+const pal={day:{line:"#ffffff",mun:"#7f8a95",edge:"#ffffff"},night:{line:"#0f1720",mun:"#506474",edge:"#0f1720"}};
 let D,colL,munL,dotL=L.layerGroup().addTo(map),breaks=[];
 const sumG=(a,gs)=>gs.reduce((s,i)=>s+a[i],0);
 const val=(p,gs)=>st.t==="day"?sumG(p.d,gs):st.t==="night"?sumG(p.nt,gs):sumG(p.d,gs)+sumG(p.nt,gs);
@@ -168,8 +172,8 @@ function draw(){
   const md=st.t==="night"?"night":"day",p=pal[md],R=RAMP[st.m];
   mapEl.classList.toggle("day",md==="day");mapEl.classList.toggle("night",md==="night");
   quant();
-  colL.setStyle(f=>{const c=cls(rate(f.properties));return{color:p.line,weight:.9,fillColor:c===-2?(md==="night"?"#3a4a57":"#cfc8ba"):c<0?"#000":R[c],fillOpacity:c===-1?0:c===-2?.55:(md==="night"?.82:.78)}});
-  munL.setStyle({color:p.mun,weight:2,fill:false});
+  colL.setStyle(f=>{const c=cls(rate(f.properties));return{color:p.line,weight:.8,fillColor:c===-2?(md==="night"?"#2a3640":"#d5d9de"):c<0?"#000":R[c],fillOpacity:c===-1?0:c===-2?.8:(md==="night"?.85:.88)}});
+  munL.setStyle({color:p.mun,weight:1.4,dashArray:"4 3",fill:false});
   colL.eachLayer(l=>l.setPopupContent(popup(l.feature.properties)));
   dotL.clearLayers();
   if(st.dots){
@@ -189,7 +193,7 @@ function draw(){
   $("scale-n").innerHTML=st.u==="tot"?"Unshaded: none reported.":`Unshaded: none reported. <i class="few"></i>Grey: under ${MIN} reports${st.u==="res"?` or under ${MINP.toLocaleString("en")} residents`:""}, too few to compare.`;
   bars();
   const n=D.col.features.reduce((s,f)=>s+val(f.properties,MG[st.m]),0);
-  $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to read small neighbourhoods' names more easily.`;
+  $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to see every neighbourhood's name.`;
 }
 const setSeg=(ids,on)=>ids.forEach(i=>$(i).setAttribute("aria-pressed",i===on));
 ["all","day","night"].forEach(t=>$("t-"+t).onclick=()=>{st.t=t;setSeg(["t-all","t-day","t-night"],"t-"+t);draw()});
