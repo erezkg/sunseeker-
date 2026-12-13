@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CDMX tourist crime map</title>
-<meta name="claude:search" content="An interactive map of reported street crime around Mexico City's main tourist areas over the past year, drawn over neighbourhood borders and names. Switch between all hours, day and night, filter by type of crime, and compare areas with bar charts. A dark map for night, a light map for day, with dots for each reported crime.">
+<meta name="claude:search" content="An interactive map of central Mexico City's neighbourhoods (colonias), each shaded by reported street crime over the past year. Switch between day and night, and between theft and violence, tap a neighbourhood for its numbers, and compare the areas visitors go to. A choropleth crime map with a dark night mode.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -16,87 +16,88 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font:400 clamp(30px,4.4vw,48px)/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 12px;max-width:22ch}
+h1{font:400 clamp(30px,4.4vw,48px)/1.08 "Libre Caslon Text",Georgia,serif;margin:0 0 12px;max-width:24ch}
 h2{font:400 clamp(24px,3vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
 p{margin:0 0 10px;max-width:70ch}
 .dek{color:var(--soft);font-size:17px}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:18px 0 12px}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:3px;background:var(--panel)}
-.seg button{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer}
+.seg button{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 15px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#0d1416)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:0 12px 0 10px;min-height:40px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.chip[aria-pressed=false]{opacity:.45}
-.chip i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
-.chip b{font-weight:600}
+.chip{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-#map{height:min(68vh,640px);min-height:360px;border-radius:10px;border:1px solid var(--rule);transition:background .3s}
+#map{height:min(70vh,680px);min-height:380px;border-radius:10px;border:1px solid var(--rule);transition:background .3s}
 #map.day{background:#f3efe6}#map.night{background:#0e1822}
 .leaflet-container{font:13px Inter,sans-serif}
-.leaflet-tooltip.lab{background:none;border:0;box-shadow:none;font:600 13px Inter,sans-serif;padding:0;white-space:nowrap}
-.leaflet-tooltip.lab:before{display:none}
-#map.day .lab{color:#14161a;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6}
-#map.night .lab{color:#eef3f5;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822}
-.lab.nb{font-style:italic}
 .leaflet-tooltip.col{background:none;border:0;box-shadow:none;font:500 13px Inter,sans-serif;padding:0;white-space:nowrap;pointer-events:none}
 .leaflet-tooltip.col:before{display:none}
-#map.day .col{color:#6f6656;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6}
-#map.night .col{color:#8ea3b3;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822}
-#map.far .col{display:none}
-.note{font-size:13px;color:var(--soft);margin-top:8px}
+.leaflet-tooltip.key{font-weight:600;font-size:14px}
+#map.day .col{color:#4a4338;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6,0 0 2px #f3efe6}
+#map.night .col{color:#c9d5dd;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822,0 0 2px #0e1822}
+#map.far .col:not(.key){display:none}
+.leaflet-popup-content{font:14px/1.45 Inter,sans-serif;margin:12px 14px}
+.leaflet-popup-content h4{font:600 16px Inter,sans-serif;margin:0 0 2px}
+.leaflet-popup-content .s{color:#5b6268;margin:0 0 6px}
+.leaflet-popup-content table{border-collapse:collapse;width:100%}
+.leaflet-popup-content td{padding:2px 0}.leaflet-popup-content td+td{text-align:right;padding-left:12px;font-variant-numeric:tabular-nums}
+.leaflet-popup-content i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.scale{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px;font-size:14px;color:var(--soft)}
+.ramp{display:flex;gap:2px}
+.ramp span{display:grid;place-items:center;min-width:58px;height:26px;border-radius:3px;font:500 12.5px Inter,sans-serif}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:8px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.rows{display:grid;gap:6px;margin-top:14px}
+.rows{display:grid;gap:4px;margin-top:14px}
 .row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
 .row button{font:500 15px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:6px 0;text-align:left;cursor:pointer;min-height:36px}
 .row button:hover{color:var(--teal)}
 .row.nb button{font-style:italic;color:var(--soft)}
+.row small{display:block;font-size:13px;color:var(--soft);font-weight:400}
 .track{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
 .fill{height:100%;border-radius:3px}
 .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-@media(max-width:480px){.row{grid-template-columns:8.5em minmax(0,1fr) 2.6em;font-size:14px}}
-.sep{border-top:1px solid var(--rule);margin:10px 0 4px}
+@media(max-width:480px){.row{grid-template-columns:9em minmax(0,1fr) 2.6em;font-size:14px}}
+.sep{border-top:1px solid var(--rule);margin:8px 0 2px;padding-top:6px;font-size:13px;color:var(--soft)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 32px;border-top:1px solid var(--rule);padding-top:18px}
 .facts h3{font:600 15px Inter,sans-serif;margin:0 0 4px}
 .facts p{font-size:15px;color:var(--soft)}
 a{color:var(--teal)}
-#status{font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){#map{transition:none}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>Near the sights it's mostly theft. A few blocks north, in Tepito, it's shootings.</h1>
-<p class="dek">Every reported street crime within 750 m of Mexico City's main tourist areas, and three areas next to them, from <span id="range">November 2025 to October 2026</span>. Tap a dot for details.</p>
+<h1 id="h1">Where visitors go, it's mostly theft. Next door, in Tepito, it's shootings.</h1>
+<p class="dek">Central Mexico City's neighbourhoods, shaded by reported street crime per km² from <span id="range">November 2025 to October 2026</span>. Tap a neighbourhood for its numbers.</p>
 <div class="bar">
-<div class="seg" role="group" aria-label="Time of day">
-<button id="t-all" aria-pressed="true">All hours</button><button id="t-day" aria-pressed="false">Day</button><button id="t-night" aria-pressed="false">Night</button>
+<div class="seg" role="group" aria-label="Time of day"><button id="t-all" aria-pressed="true">All hours</button><button id="t-day" aria-pressed="false">Day</button><button id="t-night" aria-pressed="false">Night</button></div>
+<div class="seg" role="group" aria-label="Type of crime"><button id="m-theft" aria-pressed="true">Theft and robbery</button><button id="m-viol" aria-pressed="false">Shootings, homicides</button></div>
+<button class="chip" id="dots" aria-pressed="false">Show each crime</button>
 </div>
-<div class="chips" id="chips"></div>
-</div>
-<div id="map" class="day" role="img" aria-label="Map of reported crimes around tourist areas"></div>
+<div id="map" class="day far" role="img" aria-label="Map of central Mexico City neighbourhoods shaded by reported crime"></div>
+<div class="scale"><span id="scale-l">Crimes per km² in the last 12 months</span><div class="ramp" id="ramp"></div><span>Unshaded: none reported.</span></div>
 <p class="note" id="status">Loading map data…</p>
-<p class="note">Thin lines are neighbourhood (colonia) borders; zoom in to read their names. Day is 6 am to 8 pm, night 8 pm to 6 am. Dots appear only inside the dashed circles: outside them, nothing was looked up, which does not mean nothing happened.</p>
 </div></header>
 
 <section class="band"><div class="wrap grid">
 <div>
-<h2>Theft and robbery</h2>
-<p class="dek" id="theft-dek">Robbery of people on the street, on transit and in taxis, and after using an ATM.</p>
-<div class="rows" id="theft"></div>
+<h2 id="b1-h">Where visitors go</h2>
+<p class="dek" id="b1-d">Reported theft and robbery in the last 12 months.</p>
+<div class="rows" id="b1"></div>
 </div>
 <div>
-<h2>Homicides, shootings, kidnappings</h2>
-<p class="dek">The difference between the tourist core and its neighbours is violence, not theft.</p>
-<div class="rows" id="viol"></div>
+<h2>Highest in central Mexico City</h2>
+<p class="dek" id="b2-d">Neighbourhoods of at least 0.2 km² with the most per km², for the same choice.</p>
+<div class="rows" id="b2"></div>
 </div>
 </div></section>
 
 <section class="band"><div class="wrap">
 <div class="facts">
-<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Neighbourhood borders and names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Counts are for a circle of 750 m around each area's centre; circles that touch can share dots.</p></div>
+<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Neighbourhood borders: the city's official colonias map (IECM, 2020, CC BY 4.0). Neighbourhoods split into numbered parts, such as Roma Norte I to III, are shown as one.</p></div>
 <div><h3>What it misses</h3><p>About 94 in 100 crimes in Mexico City are never reported or never get a case file (INEGI, ENVIPE 2026). Only high-impact crimes are published: no separate phone theft, no harassment. Rapes are left out because their location may be a private home.</p></div>
-<div><h3>How to read it</h3><p>Counts are not per visitor. The busiest places, like the Zócalo and Bellas Artes, have the most theft partly because they have the most people. Locations are shifted by up to about 200 m for privacy, so a dot marks a block, not a doorway.</p></div>
+<div><h3>How to read it</h3><p>Counts are not per visitor: the busiest places, like the Centro Histórico, have the most theft partly because they have the most people. Locations are shifted by up to about 200 m for privacy, so crimes near a border can land in the neighbourhood next door.</p></div>
 </div>
 </div></section>
 
@@ -104,73 +105,90 @@ a{color:var(--teal)}
 <script>
 {
 const G=[
- {n:"Violent street robbery",c:"#e8432e",s:"theft"},
- {n:"Pickpocketing, snatch theft",c:"#f0a020",s:"theft"},
- {n:"Robbery on Metro, bus, taxi",c:"#2f8fe0",s:"theft"},
- {n:"Robbery after ATM or bank",c:"#9b5de5",s:"theft"},
- {n:"Homicide, shooting, kidnapping",c:"#d6156b",s:"viol"}];
-const st={t:"all",on:[1,1,1,1,1]};
+ {n:"Violent street robbery",c:"#e8432e"},
+ {n:"Pickpocketing, snatch theft",c:"#f0a020"},
+ {n:"Robbery on Metro, bus, taxi",c:"#2f8fe0"},
+ {n:"Robbery after ATM or bank",c:"#9b5de5"},
+ {n:"Homicide, shooting, kidnapping",c:"#d6156b"}];
+const RAMP={theft:["#fbe3cf","#f5bd8f","#ec8f5b","#d95d36","#a92f1c"],viol:["#f6deea","#eaaac6","#dc739f","#c53d7a","#931251"]};
+const MG={theft:[0,1,2,3],viol:[4]};
+const st={t:"all",m:"theft",dots:false};
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-const isNight=h=>h>=20||(h>=0&&h<6);
-const inTime=h=>st.t==="all"||(h<0?false:(st.t==="night")===isNight(h));
-const mapEl=document.getElementById("map");
+const $=id=>document.getElementById(id);
+const mapEl=$("map");
 const map=L.map(mapEl,{preferCanvas:true,zoomSnap:.25,attributionControl:false,scrollWheelZoom:false});
-map.setView([19.425,-99.155],13);
-const pal={day:{cs:"#d3c9b6",ms:"#a99f8c",ring:"#3c4247",edge:"#ffffff"},night:{cs:"#263848",ms:"#3d5568",ring:"#cfd8dc",edge:"#0e1822"}};
-let D,cuadL,munL,colLab=L.layerGroup(),ptL=L.layerGroup().addTo(map),ringL=L.layerGroup().addTo(map),counts=[0,0,0,0,0];
-const mode=()=>st.t==="night"?"night":"day";
-const LP={"Centro Histórico":"bottom","Chapultepec":"bottom","Condesa":"bottom","Doctores":"bottom","Coyoacán":"bottom","San Ángel":"bottom"};
-function labAt(a){const r=D.radius,dl=r/111320,dn=r/(111320*Math.cos(a[1]*Math.PI/180)),d=LP[a[0]]||"top";return {d,ll:d==="top"?[a[1]+dl,a[2]]:d==="bottom"?[a[1]-dl,a[2]]:d==="right"?[a[1],a[2]+dn]:[a[1],a[2]-dn],o:d==="top"?[0,-4]:d==="bottom"?[0,4]:d==="right"?[6,0]:[-6,0]}}
-function chips(){
-  document.getElementById("chips").innerHTML=G.map((g,i)=>`<button class="chip" id="c${i}" aria-pressed="${!!st.on[i]}"><i style="background:${g.c}"></i>${g.n} <b>${counts[i]}</b></button>`).join("");
-  G.forEach((g,i)=>document.getElementById("c"+i).onclick=()=>{st.on[i]=st.on[i]?0:1;draw()});
+map.setView([19.41,-99.16],12.5);
+const pal={day:{line:"#b9ad97",mun:"#7d725f",edge:"#ffffff"},night:{line:"#2f4456",mun:"#5a7389",edge:"#0e1822"}};
+let D,colL,munL,dotL=L.layerGroup().addTo(map),breaks=[];
+const sumG=(a,gs)=>gs.reduce((s,i)=>s+a[i],0);
+const val=(p,gs)=>st.t==="day"?sumG(p.d,gs):st.t==="night"?sumG(p.nt,gs):sumG(p.d,gs)+sumG(p.nt,gs);
+const rate=p=>val(p,MG[st.m])/Math.max(p.km2,.05);
+const cls=r=>{if(r<=0)return -1;const i=breaks.findIndex(b=>r<=b);return i<0?4:i};
+const tl=()=>st.t==="all"?"all hours":st.t==="day"?"6 am to 8 pm":"8 pm to 6 am";
+function quant(){
+  const rs=D.col.features.map(f=>f.properties).filter(p=>p.km2>=.05).map(rate).filter(r=>r>0).sort((a,b)=>a-b);
+  breaks=[.2,.4,.6,.8].map(q=>rs[Math.min(rs.length-1,Math.floor(q*rs.length))]||0);
 }
-function rows(id,fn,color,max){
-  const el=document.getElementById(id);
-  const tour=D.areas.filter(a=>a[3]==="tourist"),nb=D.areas.filter(a=>a[3]!=="tourist");
-  const row=a=>{const v=fn(a);return `<div class="row ${a[3]==="tourist"?"":"nb"}"><button data-a="${esc(a[0])}">${esc(a[0])}</button><div class="track"><div class="fill" style="width:${max?Math.max(v?1.5:0,100*v/max):0}%;background:${color}"></div></div><div class="num">${v}</div></div>`};
-  el.innerHTML=tour.map(row).join("")+`<div class="sep"></div>`+nb.map(row).join("");
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const a=D.areas.find(x=>x[0]===b.dataset.a);map.flyTo([a[1],a[2]],15,{duration:.6});mapEl.scrollIntoView({behavior:"smooth",block:"center"})});
+function fmt(x){return x>=100?Math.round(x/10)*10:x>=10?Math.round(x):Math.round(x*10)/10}
+function popup(p){
+  const rowsH=G.map((g,i)=>`<tr><td><i style="background:${g.c}"></i>${esc(g.n)}</td><td>${val(p,[i])}</td></tr>`).join("");
+  const gs=MG[st.m],dd=sumG(p.d,gs),nn=sumG(p.nt,gs);
+  return `<h4>${esc(p.n)}</h4><p class="s">${esc(p.a)} · ${esc(p.km2.toFixed(2))} km² · ${esc(tl())}</p><table>${rowsH}</table><p class="s" style="margin:8px 0 0">${st.m==="theft"?"Theft and robbery":"Shootings, homicides"}: ${dd} by day, ${nn} at night</p>`;
 }
-function dist(a,b,c,d){const k=Math.PI/180,x=(d-b)*k*Math.cos((a+c)/2*k),y=(c-a)*k;return 6371000*Math.hypot(x,y)}
+function bars(){
+  const ps=D.col.features.map(f=>f.properties);
+  const gs=MG[st.m],col=RAMP[st.m][3];
+  const row=(p,nb)=>({p,v:val(p,gs),nb});
+  const list1=D.tourist.map(n=>ps.find(p=>p.n===n)).filter(Boolean).map(p=>row(p,false));
+  const list2=D.next.map(n=>ps.find(p=>p.n===n)).filter(Boolean).map(p=>row(p,true));
+  const mx=Math.max(1,...list1.concat(list2).map(r=>r.v));
+  const h=r=>`<div class="row ${r.nb?"nb":""}"><button data-n="${esc(r.p.n)}">${esc(r.p.n)}</button><div class="track"><div class="fill" style="width:${r.v?Math.max(1.5,100*r.v/mx):0}%;background:${col}"></div></div><div class="num">${r.v}</div></div>`;
+  $("b1").innerHTML=list1.map(h).join("")+`<div class="sep">Next door</div>`+list2.map(h).join("");
+  const top=ps.filter(p=>p.km2>=.2).map(p=>({p,v:val(p,gs),r:rate(p)})).sort((a,b)=>b.r-a.r).slice(0,10);
+  const mr=Math.max(1,...top.map(t=>t.r));
+  $("b2").innerHTML=top.map(t=>`<div class="row"><button data-n="${esc(t.p.n)}">${esc(t.p.n)}<small>${esc(t.p.a)} · ${t.v} reported</small></button><div class="track"><div class="fill" style="width:${Math.max(1.5,100*t.r/mr)}%;background:${col}"></div></div><div class="num">${fmt(t.r)}</div></div>`).join("");
+  $("b1-d").textContent=`Reported ${st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings"}, ${tl()}, last 12 months.`;
+  $("b2-d").textContent=`Neighbourhoods of at least 0.2 km² with the most per km², ${tl()}. Number: per km².`;
+  document.querySelectorAll(".row button").forEach(b=>b.onclick=()=>{const f=D.col.features.find(f=>f.properties.n===b.dataset.n);if(!f)return;let lay;colL.eachLayer(l=>{if(l.feature===f)lay=l});if(lay){map.flyToBounds(lay.getBounds(),{maxZoom:15.5,duration:.6});mapEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>lay.openPopup(lay.getBounds().getCenter()),700)}});
+}
 function draw(){
-  const m=mode(),p=pal[m];
-  mapEl.classList.toggle("day",m==="day");mapEl.classList.toggle("night",m==="night");
-  cuadL.setStyle({color:p.cs,weight:D.col?1:.8,fill:false});
-  munL.setStyle({color:p.ms,weight:1.6,fill:false});
-  ringL.clearLayers();
-  D.areas.forEach(a=>{
-    L.circle([a[1],a[2]],{radius:D.radius,color:p.ring,weight:1.4,dashArray:"4 5",fill:false,interactive:false}).addTo(ringL);
-    const lp=labAt(a);L.tooltip({permanent:true,direction:lp.d,className:"lab"+(a[3]==="tourist"?"":" nb"),offset:lp.o}).setLatLng(lp.ll).setContent(esc(a[0])).addTo(ringL);
-  });
-  ptL.clearLayers();counts=[0,0,0,0,0];
-  const shown=D.pts.filter(q=>inTime(q[3]));
-  shown.forEach(q=>counts[q[2]]++);
-  shown.filter(q=>st.on[q[2]]).sort((x,y)=>(x[2]===4)-(y[2]===4)).forEach(q=>{
-    const g=G[q[2]],big=q[2]===4;
-    L.circleMarker([q[0],q[1]],{radius:big?6:4,color:p.edge,weight:big?1.6:.8,fillColor:g.c,fillOpacity:.9})
-     .bindTooltip(`${esc(g.n)}<br>${esc(q[4])}${q[3]>=0?", "+esc(String(q[3]).padStart(2,"0"))+":00":""}`).addTo(ptL);
-  });
-  chips();
-  const per=(a,set)=>shown.filter(q=>set.includes(q[2])&&st.on[q[2]]&&dist(a[1],a[2],q[0],q[1])<=D.radius).length;
-  const theft=a=>per(a,[0,1,2,3]),viol=a=>per(a,[4]);
-  const mt=Math.max(...D.areas.map(theft)),mv=Math.max(...D.areas.map(viol));
-  rows("theft",theft,"#e8432e",mt);rows("viol",viol,"#d6156b",mv);
-  const n=shown.filter(q=>st.on[q[2]]).length;
-  document.getElementById("status").textContent=`${n.toLocaleString("en")} crimes shown`+(st.t==="all"?"":st.t==="day"?", 6 am to 8 pm":", 8 pm to 6 am")+".";
+  const md=st.t==="night"?"night":"day",p=pal[md],R=RAMP[st.m];
+  mapEl.classList.toggle("day",md==="day");mapEl.classList.toggle("night",md==="night");
+  quant();
+  colL.setStyle(f=>{const c=cls(rate(f.properties));return{color:p.line,weight:.9,fillColor:c<0?"#000":R[c],fillOpacity:c<0?0:(md==="night"?.82:.78)}});
+  munL.setStyle({color:p.mun,weight:2,fill:false});
+  colL.eachLayer(l=>l.setPopupContent(popup(l.feature.properties)));
+  dotL.clearLayers();
+  if(st.dots){
+    const gs=MG[st.m];
+    D.pts.filter(q=>gs.includes(q[2])&&(st.t==="all"||(q[3]>=0&&(st.t==="night")===(q[3]>=20||q[3]<6)))).forEach(q=>{
+      L.circleMarker([q[0],q[1]],{radius:q[2]===4?4.5:3,color:p.edge,weight:.8,fillColor:G[q[2]].c,fillOpacity:.95}).bindTooltip(`${esc(G[q[2]].n)}<br>${esc(q[4])}${q[3]>=0?", "+esc(String(q[3]).padStart(2,"0"))+":00":""}`).addTo(dotL);
+    });
+  }
+  const lo=[0,...breaks];
+  $("ramp").innerHTML=R.map((c,i)=>`<span style="background:${c};color:${i>2?"#fff":"#14161a"}">${i<4?fmt(lo[i])+"–"+fmt(breaks[i]):"over "+fmt(breaks[3])}</span>`).join("");
+  $("scale-l").textContent=`${st.m==="theft"?"Theft and robbery":"Shootings, homicides"} per km², ${tl()}`;
+  bars();
+  const n=D.col.features.reduce((s,f)=>s+val(f.properties,MG[st.m]),0);
+  $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to read every neighbourhood's name.`;
 }
-["all","day","night"].forEach(t=>document.getElementById("t-"+t).onclick=()=>{st.t=t;["all","day","night"].forEach(u=>document.getElementById("t-"+u).setAttribute("aria-pressed",u===t));draw()});
+const setSeg=(ids,on)=>ids.forEach(i=>$(i).setAttribute("aria-pressed",i===on));
+["all","day","night"].forEach(t=>$("t-"+t).onclick=()=>{st.t=t;setSeg(["t-all","t-day","t-night"],"t-"+t);draw()});
+["theft","viol"].forEach(m=>$("m-"+m).onclick=()=>{st.m=m;setSeg(["m-theft","m-viol"],"m-"+m);draw()});
+$("dots").onclick=()=>{st.dots=!st.dots;$("dots").setAttribute("aria-pressed",st.dots);draw()};
 const mo=d=>{const [y,m]=d.split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"long",year:"numeric"})};
 fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;
-  cuadL=L.geoJSON(D.col||D.cuad,{interactive:false}).addTo(map);
-  if(D.col){D.col.features.forEach(f=>{if(f.properties.n)L.tooltip({permanent:true,direction:"center",className:"col"}).setLatLng([f.properties.la,f.properties.lo]).setContent(esc(f.properties.n)).addTo(colLab)});colLab.addTo(map);}
-  const zf=()=>mapEl.classList.toggle("far",map.getZoom()<14);map.on("zoomend",zf);zf();
+  colL=L.geoJSON(D.col,{onEachFeature:(f,l)=>l.bindPopup("",{maxWidth:300})}).addTo(map);
   munL=L.geoJSON(D.mun,{interactive:false}).addTo(map);
-  document.getElementById("range").textContent=`${mo(D.from)} to ${mo(D.to)}`;
+  const labs=L.layerGroup().addTo(map);
+  const FAR=["Centro Histórico","Juárez","Roma Norte","Condesa","Polanco","San Ángel","Villa Coyoacán","Morelos (Tepito)"];
+  D.col.features.forEach(f=>{const p=f.properties;L.tooltip({permanent:true,direction:"center",className:"col"+(FAR.includes(p.n)?" key":"")}).setLatLng([p.la,p.lo]).setContent(esc(p.n)).addTo(labs)});
+  const zf=()=>mapEl.classList.toggle("far",map.getZoom()<14.5);map.on("zoomend",zf);
+  $("range").textContent=`${mo(D.from)} to ${mo(D.to)}`;
   draw();
-  map.fitBounds(L.latLngBounds(D.areas.filter(a=>a[0]!=="Basílica de Guadalupe").map(a=>[a[1],a[2]])).pad(.12));
-}).catch(e=>{document.getElementById("status").textContent="The map data could not be loaded ("+e.message+").";});
+  map.fitBounds(colL.getBounds(),{padding:[8,8]});zf();
+}).catch(e=>{$("status").textContent="The map data could not be loaded ("+e.message+").";});
 }
 </script>
 </body>
