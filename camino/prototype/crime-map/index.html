@@ -31,7 +31,7 @@ p{margin:0 0 10px;max-width:70ch}
 button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
 .scale i.few{display:inline-block;width:12px;height:12px;border-radius:2px;background:light-dark(#c9ced4,#2a3640);vertical-align:-1px;margin:0 5px 0 8px}
 .scale i.nr{display:inline-block;width:12px;height:12px;border-radius:2px;border:1.5px dashed var(--soft);vertical-align:-1px;margin:0 5px 0 8px}
-.showing{font-size:15px;margin:0 0 10px;color:var(--ink)}
+.showing{font-size:15px;margin:12px 0 0;color:var(--ink)}
 #map{height:min(70vh,680px);min-height:380px;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 28px rgba(0,0,0,.08);transition:background .3s}
 #map.day{background:#eef0f2}#map.night{background:#0f1720}
 .leaflet-bar{border:0!important;border-radius:10px!important;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15),0 4px 14px rgba(0,0,0,.08)!important}
@@ -88,9 +88,9 @@ a{color:var(--teal)}
 <div class="seg" role="group" aria-label="Measure"><button id="u-tot" aria-pressed="false">Total</button><button id="u-km2" aria-pressed="true">Per km²</button><button id="u-res" aria-pressed="false">Per 1,000 residents</button></div>
 <button class="chip" id="dots" aria-pressed="false">Show each crime</button>
 </div>
-<p class="showing" id="showing"></p>
 <div id="map" class="day z1" role="img" aria-label="Map of central Mexico City neighbourhoods shaded by reported crime"></div>
 <div class="scale"><span id="scale-l">Crimes per km² per year</span><div class="ramp" id="ramp"></div><span id="scale-n">Unshaded: none reported.</span></div>
+<p class="showing" id="showing"></p>
 <p class="note" id="status">Loading map data…</p>
 </div></header>
 
