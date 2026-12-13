@@ -26,7 +26,8 @@ p{margin:0 0 10px;max-width:70ch}
 .seg button[aria-pressed=true]{background:var(--teal);color:light-dark(#fff,#0d1416)}
 .chip{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.showing{font-size:15px;margin:0 0 10px;color:var(--ink)}
 #map{height:min(70vh,680px);min-height:380px;border-radius:10px;border:1px solid var(--rule);transition:background .3s}
 #map.day{background:#f3efe6}#map.night{background:#0e1822}
 .leaflet-container{font:13px Inter,sans-serif}
@@ -35,7 +36,9 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .leaflet-tooltip.key{font-weight:600;font-size:14px}
 #map.day .col{color:#4a4338;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6,0 0 2px #f3efe6}
 #map.night .col{color:#c9d5dd;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822,0 0 2px #0e1822}
-#map.far .col:not(.key){display:none}
+#map.z1 .col{font-size:8px;font-weight:500}#map.z1 .key{font-size:11px;font-weight:700}
+#map.z2 .col{font-size:9.5px}#map.z2 .key{font-size:12px;font-weight:700}
+#map.z3 .col{font-size:11px}#map.z3 .key{font-size:13px}
 .leaflet-popup-content{font:14px/1.45 Inter,sans-serif;margin:12px 14px}
 .leaflet-popup-content h4{font:600 16px Inter,sans-serif;margin:0 0 2px}
 .leaflet-popup-content .s{color:#5b6268;margin:0 0 6px}
@@ -68,15 +71,16 @@ a{color:var(--teal)}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1 id="h1">Where visitors go, it's mostly theft. Next door, in Tepito, it's shootings.</h1>
-<p class="dek">Central Mexico City's neighbourhoods, shaded by reported street crime per km² from <span id="range">November 2025 to October 2026</span>. Tap a neighbourhood for its numbers.</p>
+<h1 id="h1">Mexico City crime map for visitors</h1>
+<p class="dek">In the areas visitors go to, the main risk is theft: street robbery and pickpocketing. Shootings and homicides are concentrated in Tepito, just north of the Centro Histórico. Each neighbourhood is shaded by crimes reported from <span id="range">November 2025 to October 2026</span>. Tap one for its numbers.</p>
 <div class="bar">
 <div class="seg" role="group" aria-label="Time of day"><button id="t-all" aria-pressed="true">All hours</button><button id="t-day" aria-pressed="false">Day</button><button id="t-night" aria-pressed="false">Night</button></div>
 <div class="seg" role="group" aria-label="Type of crime"><button id="m-theft" aria-pressed="true">Theft and robbery</button><button id="m-viol" aria-pressed="false">Shootings, homicides</button></div>
 <button class="chip" id="dots" aria-pressed="false">Show each crime</button>
 </div>
-<div id="map" class="day far" role="img" aria-label="Map of central Mexico City neighbourhoods shaded by reported crime"></div>
-<div class="scale"><span id="scale-l">Crimes per km² in the last 12 months</span><div class="ramp" id="ramp"></div><span>Unshaded: none reported.</span></div>
+<p class="showing" id="showing"></p>
+<div id="map" class="day z1" role="img" aria-label="Map of central Mexico City neighbourhoods shaded by reported crime"></div>
+<div class="scale"><span id="scale-l">Crimes per km² per year</span><div class="ramp" id="ramp"></div><span>Unshaded: none reported.</span></div>
 <p class="note" id="status">Loading map data…</p>
 </div></header>
 
@@ -134,7 +138,7 @@ function fmt(x){return x>=100?Math.round(x/10)*10:x>=10?Math.round(x):Math.round
 function popup(p){
   const rowsH=G.map((g,i)=>`<tr><td><i style="background:${g.c}"></i>${esc(g.n)}</td><td>${val(p,[i])}</td></tr>`).join("");
   const gs=MG[st.m],dd=sumG(p.d,gs),nn=sumG(p.nt,gs);
-  return `<h4>${esc(p.n)}</h4><p class="s">${esc(p.a)} · ${esc(p.km2.toFixed(2))} km² · ${esc(tl())}</p><table>${rowsH}</table><p class="s" style="margin:8px 0 0">${st.m==="theft"?"Theft and robbery":"Shootings, homicides"}: ${dd} by day, ${nn} at night</p>`;
+  return `<h4>${esc(p.n)}</h4><p class="s">${esc(p.a)} · ${esc(p.km2.toFixed(2))} km² · ${esc(tl())} · one year</p><table>${rowsH}</table><p class="s" style="margin:8px 0 0">${st.m==="theft"?"Theft and robbery":"Shootings, homicides"}: ${dd} by day, ${nn} at night</p>`;
 }
 function bars(){
   const ps=D.col.features.map(f=>f.properties);
@@ -147,7 +151,7 @@ function bars(){
   $("b1").innerHTML=list1.map(h).join("")+`<div class="sep">Next door</div>`+list2.map(h).join("");
   const top=ps.filter(p=>p.km2>=.2).map(p=>({p,v:val(p,gs),r:rate(p)})).sort((a,b)=>b.r-a.r).slice(0,10);
   const mr=Math.max(1,...top.map(t=>t.r));
-  $("b2").innerHTML=top.map(t=>`<div class="row"><button data-n="${esc(t.p.n)}">${esc(t.p.n)}<small>${esc(t.p.a)} · ${t.v} reported</small></button><div class="track"><div class="fill" style="width:${Math.max(1.5,100*t.r/mr)}%;background:${col}"></div></div><div class="num">${fmt(t.r)}</div></div>`).join("");
+  $("b2").innerHTML=top.map(t=>`<div class="row"><button data-n="${esc(t.p.n)}">${esc(t.p.n)}<small>${esc(t.p.a)} · ${t.v} a year</small></button><div class="track"><div class="fill" style="width:${Math.max(1.5,100*t.r/mr)}%;background:${col}"></div></div><div class="num">${fmt(t.r)}</div></div>`).join("");
   $("b1-d").textContent=`Reported ${st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings"}, ${tl()}, last 12 months.`;
   $("b2-d").textContent=`Neighbourhoods of at least 0.2 km² with the most per km², ${tl()}. Number: per km².`;
   document.querySelectorAll(".row button").forEach(b=>b.onclick=()=>{const f=D.col.features.find(f=>f.properties.n===b.dataset.n);if(!f)return;let lay;colL.eachLayer(l=>{if(l.feature===f)lay=l});if(lay){map.flyToBounds(lay.getBounds(),{maxZoom:15.5,duration:.6});mapEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>lay.openPopup(lay.getBounds().getCenter()),700)}});
@@ -168,10 +172,11 @@ function draw(){
   }
   const lo=[0,...breaks];
   $("ramp").innerHTML=R.map((c,i)=>`<span style="background:${c};color:${i>2?"#fff":"#14161a"}">${i<4?fmt(lo[i])+"–"+fmt(breaks[i]):"over "+fmt(breaks[3])}</span>`).join("");
-  $("scale-l").textContent=`${st.m==="theft"?"Theft and robbery":"Shootings, homicides"} per km², ${tl()}`;
+  $("showing").textContent=`Showing ${st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings"}, ${tl()}. All numbers are per year: totals for ${mo(D.from)} to ${mo(D.to)}. Darker means more per km² than other neighbourhoods at the same hours.`;
+  $("scale-l").textContent=`${st.m==="theft"?"Theft and robbery":"Shootings, homicides"} per km² per year, ${tl()}`;
   bars();
   const n=D.col.features.reduce((s,f)=>s+val(f.properties,MG[st.m]),0);
-  $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to read every neighbourhood's name.`;
+  $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to read small neighbourhoods' names more easily.`;
 }
 const setSeg=(ids,on)=>ids.forEach(i=>$(i).setAttribute("aria-pressed",i===on));
 ["all","day","night"].forEach(t=>$("t-"+t).onclick=()=>{st.t=t;setSeg(["t-all","t-day","t-night"],"t-"+t);draw()});
@@ -185,7 +190,7 @@ Promise.resolve(JSON.parse(document.getElementById("data").textContent)).then(d=
   const labs=L.layerGroup().addTo(map);
   const FAR=["Centro Histórico","Juárez","Roma Norte","Condesa","Polanco","San Ángel","Villa Coyoacán","Morelos (Tepito)"];
   D.col.features.forEach(f=>{const p=f.properties;L.tooltip({permanent:true,direction:"center",className:"col"+(FAR.includes(p.n)?" key":"")}).setLatLng([p.la,p.lo]).setContent(esc(p.n)).addTo(labs)});
-  const zf=()=>mapEl.classList.toggle("far",map.getZoom()<14.5);map.on("zoomend",zf);
+  const zf=()=>{const z=map.getZoom();["z1","z2","z3"].forEach(c=>mapEl.classList.remove(c));if(z<13)mapEl.classList.add("z1");else if(z<14)mapEl.classList.add("z2");else if(z<15)mapEl.classList.add("z3");};map.on("zoomend",zf);
   $("range").textContent=`${mo(D.from)} to ${mo(D.to)}`;
   draw();
   map.fitBounds(colL.getBounds(),{padding:[8,8]});zf();
