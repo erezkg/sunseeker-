@@ -13,6 +13,26 @@ Status key:
 - **Third-party**: only seen in a catalog or mirror run by someone else.
 - **Not found**: looked for, nothing reliable.
 
+## Update 2026-12-13: current crime data found (verified)
+
+**Hoyodecrimen API** (`https://api.hoyodecrimen.com/api/v1/`), by Diego Valle-Jones. Says all its data comes from the CDMX open data portal (FGJ carpetas). Queried directly from the cloud container:
+
+- **Freshness**: monthly series run 2019-01 to **2026-10**. Newest point seen: **2026-10-30**.
+- **Point data**: `/latlong/crimes/{crime}/coords/{long}/{lat}/distance/{m}` returns crime, date, **hour**, lat, long. Covers the last 12 months (2025-11 to 2026-10 at time of check). Time-of-day feature is possible.
+- **Other endpoints**: monthly series per cuadrante / sector / city, totals by hour of day and day of week, cuadrante and sector polygons as GeoJSON, point-in-polygon.
+- **Crime types (20, "high impact" only)**: homicidio doloso, lesiones por arma de fuego, robo a transeúnte c.v./s.v., robo a bordo de Metro c.v./s.v., microbús c.v./s.v., taxi c.v., robo a repartidor, cuentahabiente, negocio, casa habitación, transportista, vehículo c.v./s.v., secuestro, violación.
+- **Last 12 months, city totals**: 18,780 records across all types; about 11,300 in the types relevant to someone walking (transeúnte 6,530, violación 1,803, Metro 1,191, homicidio 801, lesiones por arma de fuego 635, taxi + microbús 327, secuestro 5).
+- **License**: CC BY 4.0, must link back to https://api.hoyodecrimen.com/ as the origin of the data. Attribution goes on the "about the data" screen.
+
+Caveats:
+
+- Only high-impact crimes: no separate phone theft (probably inside robo a transeúnte), no sexual harassment or abuse other than violación.
+- Violación points cannot be split into public space vs home. Decide whether to include them, show them separately, or leave them out.
+- One-person project, documented as beta ("paths may break"). The pipeline must keep its own copy of every pull, and the official portal remains the long-term source.
+- Roughly 5 relevant records per resolution-8 hex per year on average: 8 time buckets are too fine. Start with day vs night, and maybe weekday vs weekend.
+
+This replaces the FGJ portal as the primary crime source for Phase 1. The rows below about the portal are kept as the record of the Phase 0 check.
+
 ## Summary table
 
 | Source | Used for | Status | Freshness | License | Verdict |

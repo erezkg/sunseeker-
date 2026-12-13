@@ -16,18 +16,17 @@ Then paste the message below.
 ## Message to paste
 
 ```
-Read prompts/cdmx-safe-nav.md (the brief) and everything in camino/ (README, HANDOFF, docs/). Phase 0 is done except for the crime data check, which could not be done from the cloud because the CDMX portal was unreachable.
+Read prompts/cdmx-safe-nav.md (the brief) and everything in camino/ (README, HANDOFF, docs/). Phase 0 is done.
 
-The crime data comes first. No app code until it is settled.
+Crime data: the primary source is now the Hoyodecrimen API (current to October 2026, points with date and hour, CC BY 4.0). Details and caveats are at the top of docs/data-sources.md.
 
-Step 1, get the crime data (about 30-60 min):
-- From this Mac, open https://datos.cdmx.gob.mx/dataset/carpetas-de-investigacion-fgj-de-la-ciudad-de-mexico (also try www.datos.cdmx.gob.mx and the CKAN API at /api/3/action/package_show?id=carpetas-de-investigacion-fgj-de-la-ciudad-de-mexico).
-- If it loads: list every resource with its date range, download the newest yearly file(s) into camino/pipeline/raw/ (gitignored), and report: newest record date, column names, whether there is a time-of-day field for when the crime happened (not just when the case file was opened), share of rows with coordinates, license. Do the same for incidentes-viales-c5. Update docs/data-sources.md with what you found, marked as verified.
-- If it does not load: stop and tell me. Do not use mirrors or sample data. The fallback options are in docs/open-questions.md (question 1).
+Step 1, Phase 1 pipeline (about 1-2 days):
+- Pull the last 12 months of point data for the walking-relevant crime types from the Hoyodecrimen API, covering all of CDMX (tile the city with the latlong endpoint; be gentle, it is one person's free service: cache every response and add a delay between calls). Keep the raw pulls in camino/pipeline/raw/ (gitignored).
+- Also try the official portal (https://datos.cdmx.gob.mx/dataset/carpetas-de-investigacion-fgj-de-la-ciudad-de-mexico) from this Mac and report whether it loads. Do not block on it.
+- Build the H3 resolution 8 grid as in docs/risk-model.md, with day vs night buckets to start. Report record counts, dropped share, and output size, and produce a static HTML preview map of the grid so I can look at it.
+- Stop and show me the preview before going further.
 
-Step 2, stop and show me the findings. I decide whether the data is fresh enough before anything else.
-
-Step 3, only after my go-ahead: Phase 1 (pipeline) as described in the brief and docs/risk-model.md, with H3 resolution 8. Then Phase 2 (SafetyCore), then Phase 3 (Xcode app) with simulator screenshots at the end of each phase.
+Step 2, after my go-ahead: Phase 2 (SafetyCore), then Phase 3 (Xcode app) with simulator screenshots at the end of each phase.
 
 Commit as you go on this branch; ask before pushing. Ask before adding any third-party package.
 ```

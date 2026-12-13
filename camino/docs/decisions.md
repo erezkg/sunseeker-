@@ -13,4 +13,6 @@
 | 2026-12-12 | Help sheet points to the official App CDMX emergency button (alerts C5) with an English explanation | The official app is Spanish-first; visitors can miss its emergency button. Check whether App CDMX can be opened from another app before relying on it |
 | 2026-12-12 | Main competitor to study: zafe global (Tecnotrust, App Store id 1620602557, English and Spanish) | Claims a risk-zone map and a "safest route"; only marketing material found, no independent reviews |
 | 2026-12-13 | Crime data first: no app code until the crime data is obtained and its freshness is approved | Owner's call; the app's core feature depends on it |
+| 2026-12-13 | Primary crime source: Hoyodecrimen API (mirrors FGJ data, current to Oct 2026, CC BY 4.0) | The official portal is unreachable from outside Mexico; this source was checked directly and is current. Keep our own copy of every pull; official portal stays the long-term source |
+| 2026-12-13 | Start with day vs night time buckets instead of 8 | About 5 relevant records per hex per year on average; 8 buckets would be mostly noise |
 | 2026-12-13 | Development moves to Claude Code running on the owner's Mac | Cloud sessions cannot run Xcode or the simulator |
