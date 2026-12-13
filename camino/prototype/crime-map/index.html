@@ -27,6 +27,7 @@ p{margin:0 0 10px;max-width:70ch}
 .chip{font:500 15px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 button:focus{outline:none}button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--ink)}
+.scale i.few{display:inline-block;width:12px;height:12px;border-radius:2px;background:#cfc8ba;vertical-align:-1px;margin:0 5px 0 8px}
 .showing{font-size:15px;margin:0 0 10px;color:var(--ink)}
 #map{height:min(70vh,680px);min-height:380px;border-radius:10px;border:1px solid var(--rule);transition:background .3s}
 #map.day{background:#f3efe6}#map.night{background:#0e1822}
@@ -76,11 +77,12 @@ a{color:var(--teal)}
 <div class="bar">
 <div class="seg" role="group" aria-label="Time of day"><button id="t-all" aria-pressed="true">All hours</button><button id="t-day" aria-pressed="false">Day</button><button id="t-night" aria-pressed="false">Night</button></div>
 <div class="seg" role="group" aria-label="Type of crime"><button id="m-theft" aria-pressed="true">Theft and robbery</button><button id="m-viol" aria-pressed="false">Shootings, homicides</button></div>
+<div class="seg" role="group" aria-label="Measure"><button id="u-tot" aria-pressed="false">Total</button><button id="u-km2" aria-pressed="true">Per km²</button><button id="u-res" aria-pressed="false">Per 1,000 residents</button></div>
 <button class="chip" id="dots" aria-pressed="false">Show each crime</button>
 </div>
 <p class="showing" id="showing"></p>
 <div id="map" class="day z1" role="img" aria-label="Map of central Mexico City neighbourhoods shaded by reported crime"></div>
-<div class="scale"><span id="scale-l">Crimes per km² per year</span><div class="ramp" id="ramp"></div><span>Unshaded: none reported.</span></div>
+<div class="scale"><span id="scale-l">Crimes per km² per year</span><div class="ramp" id="ramp"></div><span id="scale-n">Unshaded: none reported.</span></div>
 <p class="note" id="status">Loading map data…</p>
 </div></header>
 
@@ -99,7 +101,7 @@ a{color:var(--teal)}
 
 <section class="band"><div class="wrap">
 <div class="facts">
-<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Neighbourhood borders: the city's official colonias map (IECM, 2020, CC BY 4.0). Neighbourhoods split into numbered parts, such as Roma Norte I to III, are shown as one.</p></div>
+<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Neighbourhood borders: the city's official colonias map (IECM, 2020, CC BY 4.0). Residents: INEGI's 2020 census, counted by city block and added up per neighbourhood. Neighbourhoods split into numbered parts, such as Roma Norte I to III, are shown as one.</p></div>
 <div><h3>What it misses</h3><p>About 94 in 100 crimes in Mexico City are never reported or never get a case file (INEGI, ENVIPE 2026). Only high-impact crimes are published: no separate phone theft, no harassment. Rapes are left out because their location may be a private home.</p></div>
 <div><h3>How to read it</h3><p>Counts are not per visitor: the busiest places, like the Centro Histórico, have the most theft partly because they have the most people. Locations are shifted by up to about 200 m for privacy, so crimes near a border can land in the neighbourhood next door.</p></div>
 </div>
@@ -116,7 +118,8 @@ const G=[
  {n:"Homicide, shooting, kidnapping",c:"#d6156b"}];
 const RAMP={theft:["#fbe3cf","#f5bd8f","#ec8f5b","#d95d36","#a92f1c"],viol:["#f6deea","#eaaac6","#dc739f","#c53d7a","#931251"]};
 const MG={theft:[0,1,2,3],viol:[4]};
-const st={t:"all",m:"theft",dots:false};
+const st={t:"all",m:"theft",u:"km2",dots:false};
+const MIN=5,MINP=1000;
 const esc=v=>String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
 const mapEl=$("map");
@@ -126,40 +129,45 @@ const pal={day:{line:"#b9ad97",mun:"#7d725f",edge:"#ffffff"},night:{line:"#2f445
 let D,colL,munL,dotL=L.layerGroup().addTo(map),breaks=[];
 const sumG=(a,gs)=>gs.reduce((s,i)=>s+a[i],0);
 const val=(p,gs)=>st.t==="day"?sumG(p.d,gs):st.t==="night"?sumG(p.nt,gs):sumG(p.d,gs)+sumG(p.nt,gs);
-const rate=p=>val(p,MG[st.m])/Math.max(p.km2,.05);
-const cls=r=>{if(r<=0)return -1;const i=breaks.findIndex(b=>r<=b);return i<0?4:i};
+// null = not comparable (too few reports, or too few residents)
+const rate=p=>{const v=val(p,MG[st.m]);if(st.u==="tot")return v;if(v===0)return 0;if(v<MIN)return null;if(st.u==="res")return p.p<MINP?null:1000*v/p.p;return v/Math.max(p.km2,.05)};
+const cls=r=>{if(r===null)return -2;if(r<=0)return -1;const i=breaks.findIndex(b=>r<=b);return i<0?4:i};
+const UL={tot:"reported",km2:"per km²",res:"per 1,000 residents"};
 const tl=()=>st.t==="all"?"all hours":st.t==="day"?"6 am to 8 pm":"8 pm to 6 am";
 function quant(){
-  const rs=D.col.features.map(f=>f.properties).filter(p=>p.km2>=.05).map(rate).filter(r=>r>0).sort((a,b)=>a-b);
+  const rs=D.col.features.map(f=>f.properties).filter(p=>st.u!=="km2"||p.km2>=.05).map(rate).filter(r=>r>0).sort((a,b)=>a-b);
   breaks=[.2,.4,.6,.8].map(q=>rs[Math.min(rs.length-1,Math.floor(q*rs.length))]||0);
 }
-function fmt(x){return x>=100?Math.round(x/10)*10:x>=10?Math.round(x):Math.round(x*10)/10}
+function fmt(x){return x>=1000?Math.round(x/10)*10:x>=10?Math.round(x):Math.round(x*10)/10}
 function popup(p){
   const rowsH=G.map((g,i)=>`<tr><td><i style="background:${g.c}"></i>${esc(g.n)}</td><td>${val(p,[i])}</td></tr>`).join("");
   const gs=MG[st.m],dd=sumG(p.d,gs),nn=sumG(p.nt,gs);
-  return `<h4>${esc(p.n)}</h4><p class="s">${esc(p.a)} · ${esc(p.km2.toFixed(2))} km² · ${esc(tl())} · one year</p><table>${rowsH}</table><p class="s" style="margin:8px 0 0">${st.m==="theft"?"Theft and robbery":"Shootings, homicides"}: ${dd} by day, ${nn} at night</p>`;
+  const v=val(p,gs),pk=v/Math.max(p.km2,.05),pr=p.p>=MINP?1000*v/p.p:null;
+  const few=v>0&&v<MIN?`<p class="s" style="margin:6px 0 0">Under ${MIN} reports: too few to compare rates.</p>`:"";
+  return `<h4>${esc(p.n)}</h4><p class="s">${esc(p.a)} · ${esc(p.km2.toFixed(2))} km² · ${esc(p.p.toLocaleString("en"))} residents · ${esc(tl())} · one year</p><table>${rowsH}</table><p class="s" style="margin:8px 0 0">${st.m==="theft"?"Theft and robbery":"Shootings, homicides"}: ${v} in total (${dd} by day, ${nn} at night), ${fmt(pk)} per km², ${pr===null?"too few residents for a rate":fmt(pr)+" per 1,000 residents"}</p>${few}`;
 }
 function bars(){
   const ps=D.col.features.map(f=>f.properties);
   const gs=MG[st.m],col=RAMP[st.m][3];
-  const row=(p,nb)=>({p,v:val(p,gs),nb});
+  const row=(p,nb)=>{const r=rate(p);return{p,v:r===null?0:r,na:r===null,nb}};
   const list1=D.tourist.map(n=>ps.find(p=>p.n===n)).filter(Boolean).map(p=>row(p,false));
   const list2=D.next.map(n=>ps.find(p=>p.n===n)).filter(Boolean).map(p=>row(p,true));
   const mx=Math.max(1,...list1.concat(list2).map(r=>r.v));
-  const h=r=>`<div class="row ${r.nb?"nb":""}"><button data-n="${esc(r.p.n)}">${esc(r.p.n)}</button><div class="track"><div class="fill" style="width:${r.v?Math.max(1.5,100*r.v/mx):0}%;background:${col}"></div></div><div class="num">${r.v}</div></div>`;
+  const h=r=>`<div class="row ${r.nb?"nb":""}"><button data-n="${esc(r.p.n)}">${esc(r.p.n)}</button><div class="track"><div class="fill" style="width:${r.v?Math.max(1.5,100*r.v/mx):0}%;background:${col}"></div></div><div class="num">${r.na?"few":fmt(r.v)}</div></div>`;
   $("b1").innerHTML=list1.map(h).join("")+`<div class="sep">Next door</div>`+list2.map(h).join("");
-  const top=ps.filter(p=>p.km2>=.2).map(p=>({p,v:val(p,gs),r:rate(p)})).sort((a,b)=>b.r-a.r).slice(0,10);
+  const top=ps.filter(p=>st.u!=="km2"||p.km2>=.2).map(p=>({p,v:val(p,gs),r:rate(p)})).filter(t=>t.r!==null).sort((a,b)=>b.r-a.r).slice(0,10);
   const mr=Math.max(1,...top.map(t=>t.r));
   $("b2").innerHTML=top.map(t=>`<div class="row"><button data-n="${esc(t.p.n)}">${esc(t.p.n)}<small>${esc(t.p.a)} · ${t.v} a year</small></button><div class="track"><div class="fill" style="width:${Math.max(1.5,100*t.r/mr)}%;background:${col}"></div></div><div class="num">${fmt(t.r)}</div></div>`).join("");
-  $("b1-d").textContent=`Reported ${st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings"}, ${tl()}, last 12 months.`;
-  $("b2-d").textContent=`Neighbourhoods of at least 0.2 km² with the most per km², ${tl()}. Number: per km².`;
+  const what=st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings";
+  $("b1-d").textContent=st.u==="tot"?`Reported ${what}, ${tl()}, last 12 months.`:`Reported ${what} ${UL[st.u]}, ${tl()}, last 12 months. "Few": under ${MIN} reports${st.u==="res"?` or under ${MINP.toLocaleString("en")} residents`:""}, too few to compare.`;
+  $("b2-d").textContent=st.u==="tot"?`Neighbourhoods with the most reported, ${tl()}. Big neighbourhoods rank high partly because they are big.`:st.u==="km2"?`Neighbourhoods of at least 0.2 km² and ${MIN}+ reports with the most per km², ${tl()}.`:`Neighbourhoods with ${MINP.toLocaleString("en")}+ residents and ${MIN}+ reports with the most per 1,000 residents, ${tl()}.`;
   document.querySelectorAll(".row button").forEach(b=>b.onclick=()=>{const f=D.col.features.find(f=>f.properties.n===b.dataset.n);if(!f)return;let lay;colL.eachLayer(l=>{if(l.feature===f)lay=l});if(lay){map.flyToBounds(lay.getBounds(),{maxZoom:15.5,duration:.6});mapEl.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>lay.openPopup(lay.getBounds().getCenter()),700)}});
 }
 function draw(){
   const md=st.t==="night"?"night":"day",p=pal[md],R=RAMP[st.m];
   mapEl.classList.toggle("day",md==="day");mapEl.classList.toggle("night",md==="night");
   quant();
-  colL.setStyle(f=>{const c=cls(rate(f.properties));return{color:p.line,weight:.9,fillColor:c<0?"#000":R[c],fillOpacity:c<0?0:(md==="night"?.82:.78)}});
+  colL.setStyle(f=>{const c=cls(rate(f.properties));return{color:p.line,weight:.9,fillColor:c===-2?(md==="night"?"#3a4a57":"#cfc8ba"):c<0?"#000":R[c],fillOpacity:c===-1?0:c===-2?.55:(md==="night"?.82:.78)}});
   munL.setStyle({color:p.mun,weight:2,fill:false});
   colL.eachLayer(l=>l.setPopupContent(popup(l.feature.properties)));
   dotL.clearLayers();
@@ -171,8 +179,13 @@ function draw(){
   }
   const lo=[0,...breaks];
   $("ramp").innerHTML=R.map((c,i)=>`<span style="background:${c};color:${i>2?"#fff":"#14161a"}">${i<4?fmt(lo[i])+"–"+fmt(breaks[i]):"over "+fmt(breaks[3])}</span>`).join("");
-  $("showing").textContent=`Showing ${st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings"}, ${tl()}. All numbers are per year: totals for ${mo(D.from)} to ${mo(D.to)}. Darker means more per km² than other neighbourhoods at the same hours.`;
-  $("scale-l").textContent=`${st.m==="theft"?"Theft and robbery":"Shootings, homicides"} per km² per year, ${tl()}`;
+  const W=st.m==="theft"?"theft and robbery":"shootings, homicides and kidnappings";
+  const EX={tot:"Total reports in each neighbourhood. Big neighbourhoods have more partly because they are big.",
+    km2:"Reports per km²: how much is reported for the space, whatever its size.",
+    res:"Reports per 1,000 people who live there (2020 census). Residents are not visitors or workers, so busy areas with few residents, like the Centro Histórico by day, look high. Closest to a per-person rate at night."};
+  $("showing").textContent=`Showing ${W}, ${tl()}. ${EX[st.u]} All numbers are per year: ${mo(D.from)} to ${mo(D.to)}.`;
+  $("scale-l").textContent=`${st.m==="theft"?"Theft and robbery":"Shootings, homicides"} ${st.u==="tot"?"reported":UL[st.u]} per year, ${tl()}`;
+  $("scale-n").innerHTML=st.u==="tot"?"Unshaded: none reported.":`Unshaded: none reported. <i class="few"></i>Grey: under ${MIN} reports${st.u==="res"?` or under ${MINP.toLocaleString("en")} residents`:""}, too few to compare.`;
   bars();
   const n=D.col.features.reduce((s,f)=>s+val(f.properties,MG[st.m]),0);
   $("status").textContent=`${n.toLocaleString("en")} ${st.m==="theft"?"thefts and robberies":"shootings, homicides and kidnappings"} reported in the ${D.col.features.length} shaded neighbourhoods, ${tl()}. Only central Mexico City is covered; zoom in to read small neighbourhoods' names more easily.`;
@@ -180,6 +193,7 @@ function draw(){
 const setSeg=(ids,on)=>ids.forEach(i=>$(i).setAttribute("aria-pressed",i===on));
 ["all","day","night"].forEach(t=>$("t-"+t).onclick=()=>{st.t=t;setSeg(["t-all","t-day","t-night"],"t-"+t);draw()});
 ["theft","viol"].forEach(m=>$("m-"+m).onclick=()=>{st.m=m;setSeg(["m-theft","m-viol"],"m-"+m);draw()});
+["tot","km2","res"].forEach(u=>$("u-"+u).onclick=()=>{st.u=u;setSeg(["u-tot","u-km2","u-res"],"u-"+u);draw()});
 $("dots").onclick=()=>{st.dots=!st.dots;$("dots").setAttribute("aria-pressed",st.dots);draw()};
 const mo=d=>{const [y,m]=d.split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"long",year:"numeric"})};
 fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{

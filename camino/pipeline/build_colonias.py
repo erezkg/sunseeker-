@@ -112,6 +112,8 @@ def km2(geom):
 
 feats = []
 for c in cols:
+    if km2(c["geom"]) < 0.001:
+        continue  # slivers in the borders file
     g = c["geom"].simplify(0.00003, preserve_topology=True)
     rp = c["geom"].representative_point()
     m = mapping(g)
