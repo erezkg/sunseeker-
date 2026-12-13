@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CDMX tourist crime map</title>
-<meta name="claude:search" content="An interactive map of reported street crime around Mexico City's main tourist areas over the past year. Switch between all hours, day and night, filter by type of crime, and compare areas with bar charts. A dark map for night, a light map for day, with dots for each reported crime.">
+<meta name="claude:search" content="An interactive map of reported street crime around Mexico City's main tourist areas over the past year, drawn over neighbourhood borders and names. Switch between all hours, day and night, filter by type of crime, and compare areas with bar charts. A dark map for night, a light map for day, with dots for each reported crime.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -38,6 +38,11 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #map.day .lab{color:#14161a;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6}
 #map.night .lab{color:#eef3f5;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822}
 .lab.nb{font-style:italic}
+.leaflet-tooltip.col{background:none;border:0;box-shadow:none;font:500 13px Inter,sans-serif;padding:0;white-space:nowrap;pointer-events:none}
+.leaflet-tooltip.col:before{display:none}
+#map.day .col{color:#6f6656;text-shadow:0 0 3px #f3efe6,0 0 3px #f3efe6}
+#map.night .col{color:#8ea3b3;text-shadow:0 0 3px #0e1822,0 0 3px #0e1822}
+#map.far .col{display:none}
 .note{font-size:13px;color:var(--soft);margin-top:8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;margin-top:8px}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -71,7 +76,7 @@ a{color:var(--teal)}
 </div>
 <div id="map" class="day" role="img" aria-label="Map of reported crimes around tourist areas"></div>
 <p class="note" id="status">Loading map data…</p>
-<p class="note">Day is 6 am to 8 pm, night 8 pm to 6 am. Dots appear only inside the dashed circles: outside them, nothing was looked up, which does not mean nothing happened.</p>
+<p class="note">Thin lines are neighbourhood (colonia) borders; zoom in to read their names. Day is 6 am to 8 pm, night 8 pm to 6 am. Dots appear only inside the dashed circles: outside them, nothing was looked up, which does not mean nothing happened.</p>
 </div></header>
 
 <section class="band"><div class="wrap grid">
@@ -89,7 +94,7 @@ a{color:var(--teal)}
 
 <section class="band"><div class="wrap">
 <div class="facts">
-<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Counts are for a circle of 750 m around each area's centre; circles that touch can share dots.</p></div>
+<div><h3>What this is</h3><p>Crimes reported to Mexico City's prosecutor (FGJ) and published as open data, via <a href="https://api.hoyodecrimen.com/">api.hoyodecrimen.com</a> (CC BY 4.0). Neighbourhood borders and names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Counts are for a circle of 750 m around each area's centre; circles that touch can share dots.</p></div>
 <div><h3>What it misses</h3><p>About 94 in 100 crimes in Mexico City are never reported or never get a case file (INEGI, ENVIPE 2026). Only high-impact crimes are published: no separate phone theft, no harassment. Rapes are left out because their location may be a private home.</p></div>
 <div><h3>How to read it</h3><p>Counts are not per visitor. The busiest places, like the Zócalo and Bellas Artes, have the most theft partly because they have the most people. Locations are shifted by up to about 200 m for privacy, so a dot marks a block, not a doorway.</p></div>
 </div>
@@ -111,8 +116,8 @@ const inTime=h=>st.t==="all"||(h<0?false:(st.t==="night")===isNight(h));
 const mapEl=document.getElementById("map");
 const map=L.map(mapEl,{preferCanvas:true,zoomSnap:.25,attributionControl:false,scrollWheelZoom:false});
 map.setView([19.425,-99.155],13);
-const pal={day:{cs:"#ddd5c5",ms:"#a99f8c",ring:"#3c4247",edge:"#ffffff"},night:{cs:"#1c2b38",ms:"#3d5568",ring:"#cfd8dc",edge:"#0e1822"}};
-let D,cuadL,munL,ptL=L.layerGroup().addTo(map),ringL=L.layerGroup().addTo(map),counts=[0,0,0,0,0];
+const pal={day:{cs:"#d3c9b6",ms:"#a99f8c",ring:"#3c4247",edge:"#ffffff"},night:{cs:"#263848",ms:"#3d5568",ring:"#cfd8dc",edge:"#0e1822"}};
+let D,cuadL,munL,colLab=L.layerGroup(),ptL=L.layerGroup().addTo(map),ringL=L.layerGroup().addTo(map),counts=[0,0,0,0,0];
 const mode=()=>st.t==="night"?"night":"day";
 const LP={"Centro Histórico":"bottom","Chapultepec":"bottom","Condesa":"bottom","Doctores":"bottom","Coyoacán":"bottom","San Ángel":"bottom"};
 function labAt(a){const r=D.radius,dl=r/111320,dn=r/(111320*Math.cos(a[1]*Math.PI/180)),d=LP[a[0]]||"top";return {d,ll:d==="top"?[a[1]+dl,a[2]]:d==="bottom"?[a[1]-dl,a[2]]:d==="right"?[a[1],a[2]+dn]:[a[1],a[2]-dn],o:d==="top"?[0,-4]:d==="bottom"?[0,4]:d==="right"?[6,0]:[-6,0]}}
@@ -131,7 +136,7 @@ function dist(a,b,c,d){const k=Math.PI/180,x=(d-b)*k*Math.cos((a+c)/2*k),y=(c-a)
 function draw(){
   const m=mode(),p=pal[m];
   mapEl.classList.toggle("day",m==="day");mapEl.classList.toggle("night",m==="night");
-  cuadL.setStyle({color:p.cs,weight:.8,fill:false});
+  cuadL.setStyle({color:p.cs,weight:D.col?1:.8,fill:false});
   munL.setStyle({color:p.ms,weight:1.6,fill:false});
   ringL.clearLayers();
   D.areas.forEach(a=>{
@@ -158,7 +163,9 @@ function draw(){
 const mo=d=>{const [y,m]=d.split("-");return new Date(+y,+m-1,1).toLocaleString("en",{month:"long",year:"numeric"})};
 fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;
-  cuadL=L.geoJSON(D.cuad,{interactive:false}).addTo(map);
+  cuadL=L.geoJSON(D.col||D.cuad,{interactive:false}).addTo(map);
+  if(D.col){D.col.features.forEach(f=>{if(f.properties.n)L.tooltip({permanent:true,direction:"center",className:"col"}).setLatLng([f.properties.la,f.properties.lo]).setContent(esc(f.properties.n)).addTo(colLab)});colLab.addTo(map);}
+  const zf=()=>mapEl.classList.toggle("far",map.getZoom()<14);map.on("zoomend",zf);zf();
   munL=L.geoJSON(D.mun,{interactive:false}).addTo(map);
   document.getElementById("range").textContent=`${mo(D.from)} to ${mo(D.to)}`;
   draw();

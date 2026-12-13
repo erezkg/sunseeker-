@@ -80,3 +80,18 @@ out = {"areas": [[a[0], a[1], a[2], a[3]] for a in AREAS], "radius": R, "pts": p
        "mun": mun, "cuad": cuad, "from": dates[0], "to": dates[-1]}
 json.dump(out, open(out_fn, "w"), separators=(",", ":"), ensure_ascii=False)
 print("points", len(pts), "dropped", dropped, "range", dates[0], dates[-1], "cuadrantes", len(cuad["features"]), "bytes", os.path.getsize(out_fn))
+
+# Optional: colonia (neighbourhood) borders and names from OpenStreetMap reverse lookups (ODbL).
+# Usage: python3 -I build_data.py ... <out.json> <osm_dir>
+if len(sys.argv) > 5:
+    osm_dir = sys.argv[5]; col = {}
+    for fn in os.listdir(osm_dir):
+        d = json.load(open(os.path.join(osm_dir, fn)))
+        g = d.get("geojson", {})
+        if g.get("type") not in ("Polygon", "MultiPolygon") or d.get("addresstype") not in ("neighbourhood", "quarter", "suburb"): continue
+        coords = rnd(g["coordinates"]) if g["type"] == "Polygon" else [rnd(p) for p in g["coordinates"]]
+        col[d["osm_id"]] = {"type": "Feature", "properties": {"n": d.get("name") or "", "la": round(float(d["lat"]), 5), "lo": round(float(d["lon"]), 5)},
+                            "geometry": {"type": g["type"], "coordinates": coords}}
+    out["col"] = {"type": "FeatureCollection", "features": list(col.values())}
+    json.dump(out, open(out_fn, "w"), separators=(",", ":"), ensure_ascii=False)
+    print("colonias", len(col), "bytes", os.path.getsize(out_fn))
