@@ -1,19 +1,19 @@
 # Camino (working name)
 
-iOS app for getting around Mexico City with lower reported risk. Built from the brief in `../prompts/cdmx-safe-nav.md`.
+Website that tells visitors to Mexico City which areas have less reported crime, and when. Brief: `../prompts/cdmx-safe-nav.md` (version 2, website). Version 1 was an iOS app; changed on 2026-12-13.
 
-This folder lives inside the sunseeker repo for now. It should move to its own repo before Phase 1.
+This folder lives inside the sunseeker repo for now. It should move to its own repo.
 
 ## Status
 
-- Phase 0 (sources and plan): done. See `docs/`.
-- Crime data: found and current (Hoyodecrimen API, to Oct 2026). See `docs/data-sources.md`.
-- Next: Phase 1 pipeline on the Mac. See `HANDOFF.md`.
-- No app code yet.
+- Data: current crime data (Hoyodecrimen API, to October 2026) and the official colonias map (IECM 2020). See `docs/data-sources.md`.
+- Prototype: `prototype/crime-map/`, a neighbourhood map shaded by crime, with day/night and theft/violence switches. Published privately as a Claude artifact.
+- Pipeline: `pipeline/`, rebuilds the map data. Run monthly.
+- Next: area guides for the main visitor areas (brief, feature 2).
 
 ## Docs
 
-- `docs/data-sources.md`: what was checked, what was found, what could not be checked.
-- `docs/risk-model.md`: draft of the street-crime and road-danger model.
+- `docs/data-sources.md`: what was checked and found.
+- `docs/risk-model.md`: draft model from the app version; the website uses simpler per-neighbourhood counts for now.
 - `docs/decisions.md`: running log of non-obvious choices.
-- `docs/open-questions.md`: things that need a product decision before Phase 1.
+- `docs/open-questions.md`: open product questions.

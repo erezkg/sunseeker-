@@ -16,3 +16,9 @@
 | 2026-12-13 | Primary crime source: Hoyodecrimen API (mirrors FGJ data, current to Oct 2026, CC BY 4.0) | The official portal is unreachable from outside Mexico; this source was checked directly and is current. Keep our own copy of every pull; official portal stays the long-term source |
 | 2026-12-13 | Start with day vs night time buckets instead of 8 | About 5 relevant records per hex per year on average; 8 buckets would be mostly noise |
 | 2026-12-13 | Development moves to Claude Code running on the owner's Mac | Cloud sessions cannot run Xcode or the simulator |
+| 2026-12-13 | Switch from iOS app to a static website | No Mac, Xcode or App Store needed; one link works on any phone; can be built and checked from a cloud session; monthly data refresh is trivial. Loses haptic pocket navigation and a screen-off check-in timer, which can come later in an app if they matter |
+| 2026-12-13 | Core of the product is "where is it OK for tourists, and when", by neighbourhood; routing is later | The owner's question; the data supports area-level answers far better than street-level routes |
+| 2026-12-13 | Neighbourhoods are named and shown with facts, no "dangerous" labels | Tourists need names to act on; facts instead of labels avoid stigmatising areas |
+| 2026-12-13 | Map shades official colonias (IECM 2020), merging numbered parts (Roma Norte I to III into Roma Norte) and Polanco sub-colonias | OpenStreetMap has borders for only about 45 of the roughly 300 central colonias; the official map is complete |
+| 2026-12-13 | Colonias shapefile taken from the Metabolism of Cities library mirror (item 36759) | Same file as the CDMX portal's "coloniascdmx", which is unreachable from outside Mexico |
+| 2026-12-13 | Crime data pulled on a 1 km grid (108 requests, 2 s apart) instead of per-area circles | Circles only showed where we looked; the grid covers all of central CDMX evenly |
